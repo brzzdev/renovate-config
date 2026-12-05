@@ -27,7 +27,7 @@
       "minimumReleaseAge": null
     },
     {
-      "description": "A pin or digest has no release timestamp of its own. Lookup holds it against its version's timestamp; `timestamp-optional` stops the branch check pending forever.",
+      "description": "A pin or digest has no release timestamp of its own. `timestamp-optional` holds it against its version's timestamp where one exists and lets it through unheld where none does, rather than leaving its `renovate/stability-days` check pending forever.",
       "matchUpdateTypes": [
         "digest",
         "pinDigest"
@@ -59,7 +59,7 @@
       ]
     },
     {
-      "description": "An action `digest` update only comes from a tag moved to other code, which passes the release-age hold at once and which green CI cannot detect, so it waits for a human. Its own group keeps it from holding the non-major one.",
+      "description": "An action `digest` update comes from a tag moved to other code, which passes the release-age hold at once and which green CI cannot detect, or from new commits on a branch the action is pinned to, so it waits for a human. Its own group keeps it from holding the non-major one.",
       "automerge": false,
       "groupName": "GitHub Actions digest",
       "matchManagers": [

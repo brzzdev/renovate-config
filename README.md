@@ -16,13 +16,13 @@ repo. There is nothing secret in a preset.
 | `no-ci.json` | `github>brzzdev/renovate-config:no-ci` | Repos with no CI. Ignores checks, so automerge doesn't wait forever for a green that never comes, and keeps majors and package replacements manual. Drop it once the repo gains CI. |
 | `automerge.json` | `github>brzzdev/renovate-config:automerge` | Empty, kept only so repos that still extend it resolve. Delete it once none do. |
 
-Renovate merges its PRs itself, rather than turning on GitHub's auto-merge, because GitHub
-waits only for the checks a ruleset requires. Renovate waits for every check on the branch, required or
-not, so a red test job holds the merge even where no ruleset mentions it. It merges on a later run once the
-checks go green, not the moment they do, and at most one PR per run: each merge moves the base, so Renovate
-rebases every other automerge branch and their checks start over. A backlog of N automergeable PRs takes
-about N runs. A `no-ci` repo merges in the same run, and up to two PRs per run. The hosted app runs a repo
-roughly every four hours, and daily until its first Renovate PR merges
+Renovate merges its PRs itself, rather than turning on GitHub's auto-merge, because GitHub waits only for the
+checks a ruleset requires. Renovate waits for every check on the branch, required or not, so a red test job
+holds the merge even where no ruleset mentions it. It merges on a later run once the checks go green, not the
+moment they do, and at most one PR per run: each merge moves the base, so Renovate rebases every other
+automerge branch and their checks start over. A backlog of N automergeable PRs takes about N runs. A `no-ci`
+repo merges in the same run, and up to two PRs per run. The hosted app runs a repo roughly every four hours,
+and daily until its first Renovate PR merges
 ([job scheduling](https://docs.renovatebot.com/mend-hosted/job-scheduling/)).
 
 Keep `internalChecksAsSuccess` off. Renovate's own `renovate/*` checks pass as soon as the release-age hold
@@ -36,19 +36,20 @@ package replacements. CI is the only gate, so a break it doesn't cover lands on 
 gets no release-age check, so it can land a crate published minutes earlier; that risk is accepted, as for
 any transitive patch.
 
-The three-day hold applies to every supported update, and also clears pnpm 11's one-day release-age check
-on lockfile entries. Renovate raises
-security updates immediately without applying the hold. An update whose release has no timestamp is held
-forever, and with the Dependency Dashboard off nothing says so. That covers a Swift or Cargo dependency on
-a Git host other than GitHub or GitLab (the `git-tags` datasource) and some Docker registries.
+The three-day hold applies to every supported update, and also clears pnpm 11's one-day release-age check on
+lockfile entries. Renovate raises security updates immediately without applying the hold. An update whose
+release has no timestamp is held forever, and with the Dependency Dashboard off nothing says so. That covers a
+Swift or Cargo dependency on a Git host other than GitHub or GitLab (the `git-tags` datasource), and a Docker
+image version from any registry but Docker Hub. Pins and digests are the exception: with no timestamp they
+pass unheld, so a Docker digest from GHCR or ECR automerges on green at once.
 
 A GitHub Action update is dated by its tag's commit, so a tag force-pushed to new code passes the hold at
-once. That is why actions track full versions, and why `digest` PRs never automerge: a `digest` update only
-comes from a re-pointed tag, which green CI can't detect. They get their own group so they never hold back
-the rest. A pin records the commit its tag already points at, so the code that runs doesn't change and pins
-automerge. Neither carries a release timestamp of its own: Renovate holds them against their version's
-timestamp when it looks them up, and `timestamp-optional` stops their `renovate/stability-days` check
-pending forever.
+once. That is why actions track full versions, and why action `digest` PRs never automerge: one comes from a
+re-pointed tag, which green CI can't detect, or from new commits on a branch an action is pinned to. They get
+their own group so they never hold back the rest. A pin records the commit its tag already points at, so the
+code that runs doesn't change and pins automerge. Neither carries a release timestamp of its own: Renovate
+holds them against their version's timestamp where it has one, and `timestamp-optional` stops their
+`renovate/stability-days` check pending forever.
 
 A repo that needs nothing else is the whole file:
 
