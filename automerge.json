@@ -1,4 +1,4 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "description": "Empty. The baseline automerges minor and patch updates; this preset is kept only so repos that still extend it resolve."
+  "description": "The baseline automerges minor and patch updates; this preset is kept only so repos that still extend it resolve."
 }

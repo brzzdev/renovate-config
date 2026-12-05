@@ -33,9 +33,10 @@
       ]
     },
     {
-      "description": "A lockfile refresh has no release timestamp, so the hold would leave its `renovate/stability-days` check pending forever.",
+      "description": "A lockfile refresh or a package replacement has no release timestamp, so the hold would leave its `renovate/stability-days` check pending forever.",
       "matchUpdateTypes": [
-        "lockFileMaintenance"
+        "lockFileMaintenance",
+        "replacement"
       ],
       "minimumReleaseAge": null
     },

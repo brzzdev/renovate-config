@@ -14,20 +14,21 @@ repo. There is nothing secret in a preset.
 | `rust.json` | `github>brzzdev/renovate-config:rust` | Rust crates. Adds monthly lockfile maintenance, so `Cargo.lock` keeps up with transitive releases. |
 | `swift.json` | `github>brzzdev/renovate-config:swift` | Swift apps and packages. Adds the Point-Free grouping. |
 | `no-ci.json` | `github>brzzdev/renovate-config:no-ci` | Repos with no CI. Ignores checks, so automerge doesn't wait forever for a green that never comes. Drop it once the repo gains CI. |
-| `automerge.json` | `github>brzzdev/renovate-config:automerge` | Nothing. Empty, kept so repos that still extend it resolve; automerge is in the baseline. |
+| `automerge.json` | `github>brzzdev/renovate-config:automerge` | Kept only so repos that still extend it resolve; automerge is in the baseline. |
 
 Renovate merges minor and patch PRs itself, rather than turning on GitHub's auto-merge, because GitHub
 waits only for the checks a ruleset requires. Renovate waits for every check on the branch, required or
 not, so a red test job holds the merge even where no ruleset mentions it. It merges on a later run once the
-checks go green, not the moment they do, and at most one PR per run, so a backlog of N automergeable PRs
-takes about N runs. The hosted app runs a repo roughly every four hours, and daily until its first Renovate
-PR merges ([job scheduling](https://docs.renovatebot.com/mend-hosted/job-scheduling/)).
+checks go green, not the moment they do (a `no-ci` repo merges in the same run), and at most one PR per
+run, so a backlog of N automergeable PRs takes about N runs. The hosted app runs a repo roughly every four
+hours, and daily until its first Renovate PR merges
+([job scheduling](https://docs.renovatebot.com/mend-hosted/job-scheduling/)).
 
 Keep `internalChecksAsSuccess` off. Renovate's own `renovate/*` checks pass as soon as the release-age hold
 clears, and with it on they alone would read as green, so a PR could merge before the repo's CI had
 reported. The same rule is why a repo without CI needs `no-ci`: a branch with only Renovate's checks never
-reads as green. A workflow filtered by `paths` stalls a PR the same way when the update touches none of
-them.
+reads as green. A repo whose only workflow is filtered by `paths` stalls a PR the same way when the update
+touches none of them.
 
 Majors, 0.x minors, and lockfile maintenance are never automerged. A refreshed lockfile gets no release-age
 check, so it could land a crate published minutes earlier.
