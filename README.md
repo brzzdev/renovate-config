@@ -14,7 +14,6 @@ repo. There is nothing secret in a preset.
 | `rust.json` | `github>brzzdev/renovate-config:rust` | Rust crates. Adds monthly lockfile maintenance, so `Cargo.lock` keeps up with transitive releases. |
 | `swift.json` | `github>brzzdev/renovate-config:swift` | Swift apps and packages. Adds the Point-Free grouping. |
 | `no-ci.json` | `github>brzzdev/renovate-config:no-ci` | Repos with no CI. Ignores checks, so automerge doesn't wait forever for a green that never comes, and keeps majors and package replacements manual. Drop it once the repo gains CI. |
-| `automerge.json` | `github>brzzdev/renovate-config:automerge` | Empty, kept only so repos that still extend it resolve. Delete it once none do. |
 
 Renovate merges its PRs itself, rather than turning on GitHub's auto-merge, because GitHub waits only for the
 checks a ruleset requires. Renovate waits for every check on the branch, required or not, so a red test job

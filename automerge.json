@@ -1,4 +1,0 @@
-{
-  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "description": "The baseline automerges; this preset is empty and kept only so repos that still extend it resolve. Delete it once none do."
-}
