@@ -1,0 +1,18 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": [
+    "For repos with no CI. The baseline automerges only once the branch's checks are green, and a branch carrying nothing but Renovate's own checks never reads as green, so its PRs would sit open.",
+    "This ignores every check, so a repo that gains CI must drop it.",
+    "With nothing to catch a break, majors and package replacements wait for a human: they are the updates most likely to break `main`."
+  ],
+  "ignoreTests": true,
+  "packageRules": [
+    {
+      "automerge": false,
+      "matchUpdateTypes": [
+        "major",
+        "replacement"
+      ]
+    }
+  ]
+}

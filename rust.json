@@ -2,7 +2,7 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "description": [
     "Baseline plus monthly lockfile maintenance, for the Rust crates.",
-    "Renovate ignores Cargo.lock once every Cargo.toml requirement is satisfied, so transitive crates drift without lockfile maintenance. Monthly rather than weekly because lockfile PRs are never automerged, so each one is a hand merge."
+    "Renovate ignores Cargo.lock once every Cargo.toml requirement is satisfied, so transitive crates drift without lockfile maintenance. Monthly rather than weekly because a refresh automerges with no release-age hold, so it can land crates published minutes earlier."
   ],
   "extends": [
     ":maintainLockFilesMonthly",

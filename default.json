@@ -3,23 +3,39 @@
   "description": [
     "Baseline for every brzzdev repo.",
     "The Dependency Dashboard is off: nothing here uses dependencyDashboardApproval or a concurrency limit, so the issue only ever restated what the open PR list already showed.",
-    "GitHub Actions are pinned to full commit SHAs: a tag can be moved to other code, a SHA cannot. Pins track full versions (`# v7.0.1`) rather than floating majors, so each update is a new release tag that the release-age hold can date."
+    "GitHub Actions are pinned to full commit SHAs: a tag can be moved to other code, a SHA cannot. Pins track full versions (`# v7.0.1`) rather than floating majors, so each update is a new release tag that the release-age hold can date.",
+    "Hold supported updates for three days before Renovate creates a branch. The default strict internal check keeps the update out of the repo while yanks and advisories have time to appear, and three days also clears pnpm 11's own one-day release-age check on lockfile entries.",
+    "Renovate merges every PR itself, apart from GitHub Actions `digest` updates, and only once every check on the branch is green, required or not. `platformAutomerge` is off because GitHub's auto-merge waits only for required checks. A repo with no CI extends `no-ci`, or its PRs never read as green."
   ],
   "extends": [
     "config:recommended",
     "helpers:pinGitHubActionDigestsToSemver"
   ],
+  "automerge": true,
+  "automergeStrategy": "squash",
+  "automergeType": "pr",
   "dependencyDashboard": false,
+  "minimumReleaseAge": "3 days",
+  "platformAutomerge": false,
   "packageRules": [
     {
-      "description": "pnpm 11 rejects lockfile entries published within the last day (`minimumReleaseAge`), so an npm update raised sooner fails CI until it ages. Three days rather than one matches automerge's hold, so the two presets agree in either extend order.",
-      "matchManagers": [
-        "npm"
+      "description": "A lockfile refresh has no release timestamp, so any hold would leave its `renovate/stability-days` check pending forever. Zero rather than null keeps Renovate posting that check, so a pending one turns green.",
+      "matchUpdateTypes": [
+        "lockFileMaintenance"
       ],
-      "minimumReleaseAge": "3 days"
+      "minimumReleaseAge": "0 days"
     },
     {
-      "description": "Every npm update rewrites pnpm-lock.yaml, so separate PRs conflict as soon as one merges. One group shares one lockfile change; majors stay separate for review. Under automerge, a 0.x minor in the group holds the whole PR for a human.",
+      "description": "A pin, digest, or package replacement has no release timestamp of its own. `timestamp-optional` holds a pin or digest against its version's timestamp where one exists and lets anything undated through unheld, rather than leaving its `renovate/stability-days` check pending forever. A null `minimumReleaseAge` can't do this for replacements, since pnpm 11's own one-day age still applies to npm.",
+      "matchUpdateTypes": [
+        "digest",
+        "pinDigest",
+        "replacement"
+      ],
+      "minimumReleaseAgeBehaviour": "timestamp-optional"
+    },
+    {
+      "description": "Every npm update rewrites pnpm-lock.yaml, so separate PRs conflict as soon as one merges. One group shares one lockfile change; majors stay separate, so a major that fails CI doesn't hold the rest.",
       "groupName": "npm non-major",
       "matchManagers": [
         "npm"
@@ -30,17 +46,31 @@
       ]
     },
     {
-      "description": "Each action update rewrites a `uses:` line, and those lines sit side by side, so separate PRs conflict as soon as one merges. One group carries them together; majors stay separate for review. Pins carry Renovate's built-in `pin-dependencies` slug, so `groupSlug` is set to keep them in the group. Under automerge, a pin, `digest` or 0.x minor in the group holds the whole PR for a human.",
+      "description": "Each action update rewrites a `uses:` line, and those lines sit side by side, so separate PRs conflict as soon as one merges. One group carries them together; majors stay separate, so a major that fails CI doesn't hold the rest. Pins carry Renovate's built-in `pin-dependencies` slug, so `groupSlug` is set to keep them in the group.",
       "groupName": "GitHub Actions non-major",
       "groupSlug": "github-actions-non-major",
       "matchManagers": [
         "github-actions"
       ],
       "matchUpdateTypes": [
-        "digest",
         "minor",
         "patch",
         "pinDigest"
+      ]
+    },
+    {
+      "description": "An action `digest` update comes from a tag moved to other code, which passes the release-age hold at once and which green CI cannot detect, or from new commits on a branch the action is pinned to, so it waits for a human. Its own group keeps it from holding the non-major one.",
+      "automerge": false,
+      "groupName": "GitHub Actions digest",
+      "matchDepTypes": [
+        "action",
+        "workflow"
+      ],
+      "matchManagers": [
+        "github-actions"
+      ],
+      "matchUpdateTypes": [
+        "digest"
       ]
     }
   ]
