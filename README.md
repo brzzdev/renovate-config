@@ -10,20 +10,28 @@ repo. There is nothing secret in a preset.
 
 | Preset | Extend with | For |
 | --- | --- | --- |
-| `default.json` | `github>brzzdev/renovate-config` | Everything. `config:recommended`, Dependency Dashboard off, GitHub Actions pinned to commit SHAs and tracked by full version, npm updates held for three days to clear pnpm's release-age check, npm and GitHub Actions non-major updates each grouped into one PR. |
+| `default.json` | `github>brzzdev/renovate-config` | Everything. `config:recommended`, Dependency Dashboard off, GitHub Actions pinned to commit SHAs and tracked by full version, every update held for three days, minor and patch updates automerged once every check is green (0.x minors excluded), npm and GitHub Actions non-major updates each grouped into one PR. |
 | `rust.json` | `github>brzzdev/renovate-config:rust` | Rust crates. Adds monthly lockfile maintenance, so `Cargo.lock` keeps up with transitive releases. |
 | `swift.json` | `github>brzzdev/renovate-config:swift` | Swift apps and packages. Adds the Point-Free grouping. |
-| `automerge.json` | `github>brzzdev/renovate-config:automerge` | Repos whose ruleset requires a real CI job. Holds supported updates for three days, then automerges minor and patch, excluding 0.x minors. |
+| `no-ci.json` | `github>brzzdev/renovate-config:no-ci` | Repos with no CI. Ignores checks, so automerge doesn't wait forever for a green that never comes. Drop it once the repo gains CI. |
+| `automerge.json` | `github>brzzdev/renovate-config:automerge` | Nothing. Empty, kept so repos that still extend it resolve; automerge is in the baseline. |
 
-`automerge` is opt-in rather than part of the baseline. It turns on GitHub's auto-merge as soon as Renovate
-opens the PR, and GitHub then waits only for required checks, so a failing test job the ruleset doesn't
-require won't stop the merge. Extend it only where the repo's ruleset requires a real test job.
+Renovate merges minor and patch PRs itself, rather than turning on GitHub's auto-merge, because GitHub
+waits only for the checks a ruleset requires. Renovate waits for every check on the branch, required or
+not, so a red test job holds the merge even where no ruleset mentions it. It merges on a later run once the
+checks go green, not the moment they do; the hosted app runs every few hours.
 
-Lockfile maintenance is never automerged, even where both presets apply: a refreshed lockfile gets no
-release-age check, so it could land a crate published minutes earlier.
+Keep `internalChecksAsSuccess` off. Renovate's own `renovate/*` checks pass as soon as the release-age hold
+clears, and with it on they alone would read as green, so a PR could merge before the repo's CI had
+reported. The same rule is why a repo without CI needs `no-ci`: a branch with only Renovate's checks never
+reads as green.
+
+Majors, 0.x minors, and lockfile maintenance are never automerged. A refreshed lockfile gets no release-age
+check, so it could land a crate published minutes earlier.
 
 The three-day hold applies to every supported update, including majors and 0.x minors that still need
-human review. Renovate raises security updates immediately without applying the hold.
+human review, and also clears pnpm 11's one-day release-age check on lockfile entries. Renovate raises
+security updates immediately without applying the hold.
 
 A GitHub Action update is dated by its tag's commit, so a tag force-pushed to new code passes the hold at
 once. That is why actions track full versions, and why pin and `digest` PRs never automerge: a `digest`
@@ -40,8 +48,8 @@ A repo that needs nothing else is the whole file:
 ```
 
 Policy lives here. A rule that would hold for more than one repo, such as grouping an ecosystem's updates,
-goes in a preset, even when only one repo needs it today. A repo's own `renovate.json` extends presets, `automerge`
-included when it wants automerge, and adds only rules about that repo, such as pinning a dependency it can't
+goes in a preset, even when only one repo needs it today. A repo's own `renovate.json` extends presets, `no-ci`
+included when it has no CI, and adds only rules about that repo, such as pinning a dependency it can't
 move yet or ignoring a vendored path, where the reason for them is next to the code they protect.
 
 ## Changing a preset
