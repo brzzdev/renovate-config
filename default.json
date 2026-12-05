@@ -33,6 +33,13 @@
       ]
     },
     {
+      "description": "A lockfile refresh has no release timestamp, so the hold would leave its `renovate/stability-days` check pending forever.",
+      "matchUpdateTypes": [
+        "lockFileMaintenance"
+      ],
+      "minimumReleaseAge": null
+    },
+    {
       "description": "Every npm update rewrites pnpm-lock.yaml, so separate PRs conflict as soon as one merges. One group shares one lockfile change; majors stay separate for review. A 0.x minor in the group holds the whole PR for a human.",
       "groupName": "npm non-major",
       "matchManagers": [
