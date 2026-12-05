@@ -25,7 +25,7 @@
       ]
     },
     {
-      "description": "Under SemVer a pre-1.0 minor may break, and both SPM and Cargo resolve it happily while Renovate still labels it `minor`, so it needs a human.",
+      "description": "Under SemVer a pre-1.0 minor may break while Renovate still labels it `minor`, so it needs a human.",
       "automerge": false,
       "matchCurrentVersion": "/^v?0\\./",
       "matchUpdateTypes": [

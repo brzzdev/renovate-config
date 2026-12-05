@@ -19,9 +19,10 @@ repo. There is nothing secret in a preset.
 Renovate merges minor and patch PRs itself, rather than turning on GitHub's auto-merge, because GitHub
 waits only for the checks a ruleset requires. Renovate waits for every check on the branch, required or
 not, so a red test job holds the merge even where no ruleset mentions it. It merges on a later run once the
-checks go green, not the moment they do (a `no-ci` repo merges in the same run), and at most one PR per
-run, so a backlog of N automergeable PRs takes about N runs. The hosted app runs a repo roughly every four
-hours, and daily until its first Renovate PR merges
+checks go green, not the moment they do, and at most one PR per run: each merge moves the base, so Renovate
+rebases every other automerge branch and their checks start over. A backlog of N automergeable PRs takes
+about N runs. A `no-ci` repo merges in the same run, and up to two PRs per run. The hosted app runs a repo
+roughly every four hours, and daily until its first Renovate PR merges
 ([job scheduling](https://docs.renovatebot.com/mend-hosted/job-scheduling/)).
 
 Keep `internalChecksAsSuccess` off. Renovate's own `renovate/*` checks pass as soon as the release-age hold
