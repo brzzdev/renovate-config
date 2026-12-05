@@ -10,7 +10,7 @@ repo. There is nothing secret in a preset.
 
 | Preset | Extend with | For |
 | --- | --- | --- |
-| `default.json` | `github>brzzdev/renovate-config` | Everything. `config:recommended`, Dependency Dashboard off, GitHub Actions pinned to commit SHAs and tracked by full version, supported updates held for three days, every update but GitHub Actions `digest` automerged once every check is green, npm and GitHub Actions non-major updates each grouped into one PR. |
+| `default.json` | `github>brzzdev/renovate-config` | Everything. `config:recommended`, Dependency Dashboard off, GitHub Actions pinned to commit SHAs and tracked by full version, supported updates held for three days, every update but GitHub Action `digest` automerged once every check is green, npm and GitHub Actions non-major updates each grouped into one PR. |
 | `rust.json` | `github>brzzdev/renovate-config:rust` | Rust crates. Adds monthly lockfile maintenance, so `Cargo.lock` keeps up with transitive releases. |
 | `swift.json` | `github>brzzdev/renovate-config:swift` | Swift apps and packages. Adds the Point-Free grouping. |
 | `no-ci.json` | `github>brzzdev/renovate-config:no-ci` | Repos with no CI. Ignores checks, so automerge doesn't wait forever for a green that never comes, and keeps majors and package replacements manual. Drop it once the repo gains CI. |
@@ -31,7 +31,7 @@ reported. The same rule is why a repo without CI needs `no-ci`: a branch with on
 reads as green. A repo whose only workflow is filtered by `paths` stalls a PR the same way when the update
 touches none of them.
 
-Everything automerges on green except GitHub Actions `digest` updates, and in a `no-ci` repo, majors and
+Everything automerges on green except GitHub Action `digest` updates, and in a `no-ci` repo, majors and
 package replacements. CI is the only gate, so a break it doesn't cover lands on `main`. A refreshed lockfile
 gets no release-age hold, so it can land a crate published minutes earlier; that risk is accepted, as for
 any transitive patch.
