@@ -19,18 +19,18 @@
   "platformAutomerge": false,
   "packageRules": [
     {
-      "description": "A lockfile refresh or a package replacement has no release timestamp, so the hold would leave its `renovate/stability-days` check pending forever.",
+      "description": "A lockfile refresh has no release timestamp, so the hold would leave its `renovate/stability-days` check pending forever.",
       "matchUpdateTypes": [
-        "lockFileMaintenance",
-        "replacement"
+        "lockFileMaintenance"
       ],
       "minimumReleaseAge": null
     },
     {
-      "description": "A pin or digest has no release timestamp of its own. `timestamp-optional` holds it against its version's timestamp where one exists and lets it through unheld where none does, rather than leaving its `renovate/stability-days` check pending forever.",
+      "description": "A pin, digest, or package replacement has no release timestamp of its own. `timestamp-optional` holds a pin or digest against its version's timestamp where one exists and lets anything undated through unheld, rather than leaving its `renovate/stability-days` check pending forever. A null `minimumReleaseAge` can't do this for replacements, since pnpm 11's own one-day age still applies to npm.",
       "matchUpdateTypes": [
         "digest",
-        "pinDigest"
+        "pinDigest",
+        "replacement"
       ],
       "minimumReleaseAgeBehaviour": "timestamp-optional"
     },

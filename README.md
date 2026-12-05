@@ -40,16 +40,15 @@ The three-day hold applies to every supported update, and also clears pnpm 11's 
 lockfile entries. Renovate raises security updates immediately without applying the hold. An update whose
 release has no timestamp is held forever, and with the Dependency Dashboard off nothing says so. That covers a
 Swift or Cargo dependency on a Git host other than GitHub or GitLab (the `git-tags` datasource), and a Docker
-image version from any registry but Docker Hub. Pins and digests are the exception: with no timestamp they
-pass unheld, so a Docker digest from GHCR or ECR automerges on green at once.
+image version from any registry but Docker Hub. Pins, digests, and package replacements are the exception: a
+pin or digest is held against its version's timestamp where it has one, and anything undated passes unheld, so
+a Docker digest from GHCR or ECR automerges on green at once.
 
 A GitHub Action update is dated by its tag's commit, so a tag force-pushed to new code passes the hold at
 once. That is why actions track full versions, and why action `digest` PRs never automerge: one comes from a
 re-pointed tag, which green CI can't detect, or from new commits on a branch an action is pinned to. They get
 their own group so they never hold back the rest. A pin records the commit its tag already points at, so the
-code that runs doesn't change and pins automerge. Neither carries a release timestamp of its own: Renovate
-holds them against their version's timestamp where it has one, and `timestamp-optional` stops their
-`renovate/stability-days` check pending forever.
+code that runs doesn't change and pins automerge.
 
 A repo that needs nothing else is the whole file:
 
