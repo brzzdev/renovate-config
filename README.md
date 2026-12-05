@@ -10,7 +10,7 @@ repo. There is nothing secret in a preset.
 
 | Preset | Extend with | For |
 | --- | --- | --- |
-| `default.json` | `github>brzzdev/renovate-config` | Everything. `config:recommended`, Dependency Dashboard off, GitHub Actions pinned to commit SHAs and tracked by full version, every update held for three days, minor and patch updates automerged once every check is green (0.x minors excluded), npm and GitHub Actions non-major updates each grouped into one PR. |
+| `default.json` | `github>brzzdev/renovate-config` | Everything. `config:recommended`, Dependency Dashboard off, GitHub Actions pinned to commit SHAs and tracked by full version, supported updates held for three days, minor and patch updates automerged once every check is green (0.x minors excluded), npm and GitHub Actions non-major updates each grouped into one PR. |
 | `rust.json` | `github>brzzdev/renovate-config:rust` | Rust crates. Adds monthly lockfile maintenance, so `Cargo.lock` keeps up with transitive releases. |
 | `swift.json` | `github>brzzdev/renovate-config:swift` | Swift apps and packages. Adds the Point-Free grouping. |
 | `no-ci.json` | `github>brzzdev/renovate-config:no-ci` | Repos with no CI. Ignores checks, so automerge doesn't wait forever for a green that never comes. Drop it once the repo gains CI. |
@@ -19,7 +19,9 @@ repo. There is nothing secret in a preset.
 Renovate merges minor and patch PRs itself, rather than turning on GitHub's auto-merge, because GitHub
 waits only for the checks a ruleset requires. Renovate waits for every check on the branch, required or
 not, so a red test job holds the merge even where no ruleset mentions it. It merges on a later run once the
-checks go green, not the moment they do; the hosted app runs every few hours.
+checks go green, not the moment they do, and at most one PR per run, so a backlog of N automergeable PRs
+takes about N runs. The hosted app runs an active repo every four hours
+([job scheduling](https://docs.renovatebot.com/mend-hosted/job-scheduling/)).
 
 Keep `internalChecksAsSuccess` off. Renovate's own `renovate/*` checks pass as soon as the release-age hold
 clears, and with it on they alone would read as green, so a PR could merge before the repo's CI had
@@ -31,7 +33,9 @@ check, so it could land a crate published minutes earlier.
 
 The three-day hold applies to every supported update, including majors and 0.x minors that still need
 human review, and also clears pnpm 11's one-day release-age check on lockfile entries. Renovate raises
-security updates immediately without applying the hold.
+security updates immediately without applying the hold. An update whose release has no timestamp, such as a
+Swift or Cargo dependency on a Git host other than GitHub or GitLab (the `git-tags` datasource), is held
+forever, and with the Dependency Dashboard off nothing says so.
 
 A GitHub Action update is dated by its tag's commit, so a tag force-pushed to new code passes the hold at
 once. That is why actions track full versions, and why pin and `digest` PRs never automerge: a `digest`
