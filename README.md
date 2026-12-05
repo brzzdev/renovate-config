@@ -33,7 +33,7 @@ touches none of them.
 
 Everything automerges on green except GitHub Actions `digest` updates, and in a `no-ci` repo, majors and
 package replacements. CI is the only gate, so a break it doesn't cover lands on `main`. A refreshed lockfile
-gets no release-age check, so it can land a crate published minutes earlier; that risk is accepted, as for
+gets no release-age hold, so it can land a crate published minutes earlier; that risk is accepted, as for
 any transitive patch.
 
 The three-day hold applies to every supported update, and also clears pnpm 11's one-day release-age check on

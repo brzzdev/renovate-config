@@ -19,11 +19,11 @@
   "platformAutomerge": false,
   "packageRules": [
     {
-      "description": "A lockfile refresh has no release timestamp, so the hold would leave its `renovate/stability-days` check pending forever.",
+      "description": "A lockfile refresh has no release timestamp, so any hold would leave its `renovate/stability-days` check pending forever. Zero rather than null keeps Renovate posting that check, so a pending one turns green.",
       "matchUpdateTypes": [
         "lockFileMaintenance"
       ],
-      "minimumReleaseAge": null
+      "minimumReleaseAge": "0 days"
     },
     {
       "description": "A pin, digest, or package replacement has no release timestamp of its own. `timestamp-optional` holds a pin or digest against its version's timestamp where one exists and lets anything undated through unheld, rather than leaving its `renovate/stability-days` check pending forever. A null `minimumReleaseAge` can't do this for replacements, since pnpm 11's own one-day age still applies to npm.",
@@ -62,6 +62,10 @@
       "description": "An action `digest` update comes from a tag moved to other code, which passes the release-age hold at once and which green CI cannot detect, or from new commits on a branch the action is pinned to, so it waits for a human. Its own group keeps it from holding the non-major one.",
       "automerge": false,
       "groupName": "GitHub Actions digest",
+      "matchDepTypes": [
+        "action",
+        "workflow"
+      ],
       "matchManagers": [
         "github-actions"
       ],
